@@ -148,7 +148,7 @@ export default function HomePage() {
                 </span>
                 {taskSummary.streak > 0 && (
                   <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 font-medium">
-                    🔥 连胜 {taskSummary.streak} 天
+                    🔥 任务连胜 {taskSummary.streak} 天
                   </span>
                 )}
               </div>

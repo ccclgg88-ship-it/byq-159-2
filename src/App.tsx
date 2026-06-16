@@ -20,7 +20,7 @@ export const ToastContext = createContext<{
 }>({ showToast: () => {} })
 
 function App() {
-  const { init, settings, isLoading, error, pendingAchievement, clearPendingAchievement, pendingTaskCompletedId, clearPendingTaskCompleted } = usePetStore()
+  const { init, settings, isLoading, error, pendingAchievement, clearPendingAchievement, pendingTaskCompletedId, clearPendingTaskCompleted, dailyTasksData } = usePetStore()
   const [toasts, setToasts] = useState<ToastItem[]>([])
 
   useEffect(() => {
@@ -52,10 +52,17 @@ function App() {
     return ACHIEVEMENT_LIST.find((a) => a.id === pendingAchievement.id) || null
   }, [pendingAchievement])
 
-  const pendingTaskConfig = useMemo(() => {
-    if (!pendingTaskCompletedId) return null
-    return DAILY_TASK_POOL.find((t) => t.id === pendingTaskCompletedId) || null
-  }, [pendingTaskCompletedId])
+  const pendingTaskInfo = useMemo(() => {
+    if (!pendingTaskCompletedId || !dailyTasksData) return null
+    const taskInstance = dailyTasksData.tasks.find((t) => t.id === pendingTaskCompletedId)
+    if (!taskInstance) return null
+    const config = DAILY_TASK_POOL.find((t) => t.id === taskInstance.configId)
+    if (!config) return null
+    return {
+      config,
+      progress: { current: taskInstance.currentProgress, target: taskInstance.target },
+    }
+  }, [pendingTaskCompletedId, dailyTasksData])
 
   if (isLoading) {
     return (
@@ -108,9 +115,10 @@ function App() {
             achievement={pendingAchievementConfig}
           />
           <TaskCompleteModal
-            isOpen={!!pendingTaskCompletedId}
+            isOpen={!!pendingTaskInfo}
             onClose={clearPendingTaskCompleted}
-            task={pendingTaskConfig}
+            task={pendingTaskInfo?.config || null}
+            taskProgress={pendingTaskInfo?.progress}
           />
         </div>
       </ErrorBoundary>

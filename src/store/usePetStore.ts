@@ -258,7 +258,7 @@ export const usePetStore = create<PetStore>((set, get) => ({
           if (dailyTasksData && dailyTasksData.date !== today) {
             const yesterdayTasks = dailyTasksData.tasks
             const completedCount = yesterdayTasks.filter((t: DailyTask) => t.isCompleted).length
-            const allCompleted = completedCount === yesterdayTasks.length && dailyTasksData.treasureClaimed
+            const allCompleted = yesterdayTasks.length > 0 && completedCount === yesterdayTasks.length
 
             let newHistory = dailyTasksData.dailyHistory || []
             newHistory = [
@@ -272,13 +272,11 @@ export const usePetStore = create<PetStore>((set, get) => ({
             ].slice(-7)
 
             let newStreakDays = dailyTasksData.taskStreakDays || 0
-            if (allCompleted) {
-              if (isYesterday(dailyTasksData.date) || dailyTasksData.lastCompletedDate === dailyTasksData.date) {
-                newStreakDays += 1
-              } else {
-                newStreakDays = 1
-              }
-            } else if (!isYesterday(dailyTasksData.lastCompletedDate)) {
+            if (allCompleted && isYesterday(dailyTasksData.date)) {
+              newStreakDays += 1
+            } else if (allCompleted) {
+              newStreakDays = 1
+            } else {
               newStreakDays = 0
             }
 

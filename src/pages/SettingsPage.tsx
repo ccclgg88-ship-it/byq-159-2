@@ -20,12 +20,13 @@ interface SettingsSection {
 }
 
 export default function SettingsPage() {
-  const { settings, updateSettings, exportData, importData, clearAllData, pets, records, getTotalTasksCompleted, getTotalTreasuresClaimed } = usePetStore()
+  const { settings, updateSettings, exportData, importData, clearAllData, pets, records, getTotalTasksCompleted, getTotalTreasuresClaimed, getTodayTasksSummary } = usePetStore()
   const { showToast } = useToast()
 
   const [showClearModal, setShowClearModal] = useState(false)
   const [confirmText, setConfirmText] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const taskSummary = getTodayTasksSummary()
 
   const handleThemeChange = (theme: UserSettings['theme']) => {
     updateSettings({ theme })
@@ -226,6 +227,11 @@ export default function SettingsPage() {
           label: '连续签到',
           description: '保持每日打开应用',
           value: `${settings.streakDays} 天`,
+        },
+        {
+          label: '任务连胜',
+          description: '连续每天完成全部每日任务',
+          value: `${taskSummary.streak} 天`,
         },
         {
           label: '累计完成任务',
